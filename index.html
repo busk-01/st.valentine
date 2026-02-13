@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Para mi Valentine ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-red: #ff4d6d;
+            --bg-gradient: radial-gradient(circle, #ffafbd 0%, #ffc3a0 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 30px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            width: 450px;
+        }
+
+        #gif-display {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 25px;
+            border: 6px solid white;
+            margin-bottom: 25px;
+            transition: all 0.2s ease;
+        }
+
+        h1 { color: #c9184a; font-size: 2.2rem; margin-top: 10px; margin-bottom: 20px; transition: all 0.3s; }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            min-height: 80px;
+            align-items: center;
+        }
+
+        .warning-text {
+            display: block;
+            margin-top: 15px;
+            color: #d63384;
+            font-size: 0.9rem;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        #btnYes { 
+            background-color: var(--primary-red); 
+            color: white; 
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 11;
+        }
+
+        #btnNo {
+            background-color: #e9ecef;
+            color: #495057;
+            position: fixed; 
+            z-index: 999;
+            transition: all 0.15s ease-out;
+        }
+
+        #success-screen { display: none; flex-direction: column; align-items: center; }
+
+        .floating-heart {
+            position: fixed;
+            bottom: -10%;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp 4s linear forwards;
+        }
+
+        @keyframes floatUp {
+            to { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card" id="main-card">
+        <div style="font-size: 70px;">❤️</div>
+        <img id="gif-display" src="https://media1.tenor.com/m/fQtMiPgqrnsAAAAC/goku-thinking.gif">
+        <h1 id="main-question"> Would you be my valentine?</h1>
+        
+        <div class="btn-container">
+            <button id="btnYes">¡SÍ!</button>
+            <div id="no-anchor" style="width: 100px; height: 50px;"></div>
+        </div>
+        
+        <span class="warning-text">* ni intentes clicar que no</span>
+    </div>
+
+    <button id="btnNo">No</button>
+
+    <div class="glass-card" id="success-screen">
+        <img src="https://media1.tenor.com/m/tvAZn_mSo7IAAAAC/kid-goku-peace.gif" style="width: 250px; border-radius: 20px;">
+        <h1 style="margin-top: 20px;">¡SABÍA QUE DIRÍAS QUE SÍ!</h1>
+        <div style="background: white; color: var(--primary-red); padding: 15px 35px; border-radius: 50px; border: 2px solid var(--primary-red); font-weight: bold; margin-top: 20px;">Cita agendada: Este Sábado</div>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btnNo');
+        const btnYes = document.getElementById('btnYes');
+        const gifDisplay = document.getElementById('gif-display');
+        const mainQuestion = document.getElementById('main-question');
+        const anchor = document.getElementById('no-anchor');
+        const mainCard = document.getElementById('main-card');
+        const successScreen = document.getElementById('success-screen');
+
+        let yesScale = 1;
+        let gifIndex = 0;
+        let attempts = 0;
+
+        const sadGifs = [
+            "https://www.gifsanimados.org/data/media/1595/adolescente-imagen-animada-0010.gif",
+            "https://media1.tenor.com/m/zSyLZSCsdB0AAAAC/fluttershy-shy.gif"
+        ];
+
+        const setInitialPos = () => {
+            const rect = anchor.getBoundingClientRect();
+            btnNo.style.left = rect.left + 'px';
+            btnNo.style.top = (rect.top - 4) + 'px';
+        };
+
+        window.addEventListener('load', setInitialPos);
+        window.addEventListener('resize', setInitialPos);
+
+        const moveButton = (e) => {
+            attempts++;
+
+            // Cambio de TEXTO y primer GIF al primer intento
+            if (attempts === 1) {
+                mainQuestion.innerText = "¿Segura? me parece que respuesta incorrecta...";
+                mainQuestion.style.fontSize = "1.8rem"; // Ajuste para que el texto largo quepa
+            }
+
+            // Rotar GIFs
+            gifDisplay.src = sadGifs[gifIndex];
+            gifIndex = (gifIndex + 1) % sadGifs.length;
+
+            // Aumentar botón SÍ
+            yesScale += 0.15;
+            btnYes.style.transform = `scale(${yesScale})`;
+
+            const margin = 60;
+            const btnWidth = btnNo.offsetWidth;
+            const btnHeight = btnNo.offsetHeight;
+            
+            let newX = Math.random() * (window.innerWidth - btnWidth - margin * 2) + margin;
+            let newY = Math.random() * (window.innerHeight - btnHeight - margin * 2) + margin;
+
+            if (Math.abs(newX - e.clientX) < 150) newX = (newX + 300) % (window.innerWidth - btnWidth - margin);
+            if (Math.abs(newY - e.clientY) < 150) newY = (newY + 300) % (window.innerHeight - btnHeight - margin);
+
+            btnNo.style.left = `${newX}px`;
+            btnNo.style.top = `${newY}px`;
+        };
+
+        btnNo.addEventListener('mouseenter', moveButton);
+        btnNo.addEventListener('click', moveButton);
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+
+        btnYes.addEventListener('click', () => {
+            mainCard.style.display = 'none';
+            btnNo.style.display = 'none';
+            successScreen.style.display = 'flex';
+            setInterval(createHeart, 200);
+            
+            const end = Date.now() + 5000;
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4d6d', '#ffffff'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4d6d', '#ffffff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        });
+    </script>
+</body>
+</html>
